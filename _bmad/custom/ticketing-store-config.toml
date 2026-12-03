@@ -1,0 +1,118 @@
+# BMad ticket store: Redmine (redmine.exolnet.com) through the Redmine MCP server.
+#
+# Exolnet company template. Copy it unchanged to <repo>/_bmad/custom/ticketing-store-config.toml,
+# then ask Sofia (bmad-agent-po) to "set up the ticket store": she asks which Redmine project to use
+# and fills `key` and `project_id` herself. Nothing else needs editing per project.
+# BMad ships no Redmine starter, so this file is the whole store definition
+# (read_store.py: "A store with no starter is read from the project file alone").
+# Shared board rules (publish, mirror, sync, conflicts) stay in bmad-agent-po/references/board.md.
+#
+# Model: Redmine trackers carry type, parent issues carry hierarchy, "blocks" relations carry
+# dependencies, statuses carry state. Versions are NOT used: at Exolnet they are sprints, owned by
+# the project manager.
+
+description = "Redmine through the Redmine MCP server: Epic/Story/Bug/Task trackers, parent issues, blocks relations. For Exolnet projects planned in Redmine."
+
+[tickets]
+store = "redmine"
+key = "exolnet-appmgmt"   # Redmine project identifier, as in redmine.exolnet.com/projects/<identifier>. Filled by setup.
+project_id = "486"        # its numeric id, filled by setup. Redmine assigns issue numbers.
+# sw deviation from the template: Applications Management is a shared project with no Epic or Story
+# trackers. sw's work lives under its Budget issue #55487, and every BMad ticket is a Task (Bug for
+# bugs); see `fields`, `write` and `query`. Decided 2026-12-03.
+site = "https://redmine.exolnet.com"
+access = """
+Use the Redmine MCP server's tools (list-projects, get-project, get-issue, list-issues,
+create-issue, update-issue, create-issue-relation, create-issue-comment, list-users,
+list-issue-trackers, list-issue-statuses, list-issue-priorities). Every call that takes a project
+passes `project_id` as an integer. Empty `key` or `project_id` means `setup` has not run.
+tracker_id is the Redmine issue number as a string; remote is `<site>/issues/<number>`.
+Ids on redmine.exolnet.com: trackers Epic 17, Story 16, Bug 1, Task 4; statuses Nouveau 1,
+À analyser 11, À réaliser 2, En attente 4, En cours 8, En peer review 12, À réviser 3, À déployer 10,
+Fermé 5, Rejeté 6; priorities Bas 3, Normal 4, Haut 5, Urgent 6, Immédiat 7. If a call refuses an
+id, resolve the name again with the matching list tool. Resolve a person's name to a user id with
+list-users. Never put a Redmine API key in this file.
+"""
+
+fields = """
+severity is the priority: P0 = Urgent (6), P1 = Haut (5), P2 = Normal (4), P3 = Bas (3); empty =
+Normal. estimate is estimated_hours when it is a number of hours; otherwise leave estimated_hours
+empty and add the estimate as a note. type, risk and hitl have no Redmine field (epics, stories and
+spikes are all Task issues here): add one note on create,
+"BMad: type=<epic|story|spike|bug>, hitl=<yes|no>, risk=<low|medium|high>", and a new note when
+any changes.
+Never set fixed_version_id (sprints belong to the project manager). Set done_ratio only with a
+status change (the Exolnet convention): 80 when the status becomes En peer review, 100 when it
+becomes À déployer; otherwise leave it as it is.
+"""
+
+reference = """
+Redmine renders urls as links, and `#<number>` links another issue on the same Redmine.
+"""
+
+[verbs]
+setup = """
+Connect: the Redmine MCP server must answer in the coding tool in use (in Claude Code, check
+`/mcp`), signed in with the developer's own account. If it does not, tell the user to connect it
+and stop.
+When `key` or `project_id` is empty: ask which Redmine project this repo belongs to (a name, the
+identifier or its url), find it with list-projects, confirm the match with the user, and write
+`key` (identifier) and `project_id` (numeric id, as a string) into this file. Change nothing else.
+Then check the project with get-project: the Bug and Task trackers must be enabled, and get-issue
+55487 (sw's Budget issue, the root every sw ticket sits under) must answer.
+Trackers, statuses and workflows are Redmine admin settings the MCP cannot change: if one is
+missing, tell the user exactly what to enable (Project settings > Issue tracking).
+"""
+
+write = """
+One Redmine issue per ticket. Create with create-issue: project_id = `project_id`, tracker_id per
+[tickets.types], subject = the title, description = the body (Markdown), status_id per
+[tickets.status].<state>, parent_issue_id = the parent's tracker_id when the parent is published
+(a story's epic); a ticket with no published parent (an epic, a standalone story, spike or bug)
+gets parent_issue_id = 55487, sw's Budget issue, never the project root. priority_id per `fields`. Mirror
+tracker_id and remote from the returned id before anything else.
+Then add dependencies: for each `after`, create-issue-relation with issue_id = the prerequisite,
+issue_to_id = this issue, relation_type = "blocks"; skip a relation get-issue already shows.
+A create that fails without an id may still have made the issue: before creating again, list-issues
+with project_id = `project_id`, subject = "~<title>", status_id = "*", created_on = ">=<today>", and take the
+one whose subject and description match. None matches: ask before creating again.
+Changes go through update-issue (subject, description, status_id, assigned_to_id, parent_issue_id,
+priority_id, estimated_hours, done_ratio per `fields`); add `notes` saying what BMad changed.
+Status: update status_id to [tickets.status].<state>. Redmine workflows can refuse a direct
+transition for the user's role: then move through the intermediate statuses in this order
+(Nouveau, À réaliser, En cours, En peer review, À déployer) or tell the user which transition is
+refused. done = À déployer,
+dropped = Rejeté. Never set Fermé: the issue is closed by hand once it is deployed.
+"""
+
+query = """
+One issue: get-issue — tracker, subject, status, assigned_to, parent, relations, priority,
+estimated_hours, description. after = the issues related to it by "blocked" (they block it).
+Map statuses back to BMad states: Nouveau, À analyser, À réaliser, En attente = backlog;
+En cours = in-progress; En peer review, À réviser = review; À déployer, Fermé = done;
+Rejeté = dropped. The `covers —` lines in its References hold the source requirement ids.
+The BMad type is the `type=` in its latest "BMad:" note (a Bug-tracker issue is a bug).
+Children: list-issues with parent_issue_id = <number>, status_id = "*". Ignore Task issues whose
+parent is a story: they are the team's hour breakdown, not BMad tickets. Under #55487, ignore the
+Budget child #55489 (sw maintenance) and everything below it.
+Words: list-issues with project_id = `project_id`, subject = "~<words>", status_id = "*" (subject only;
+narrow by tracker_id). The project is shared with other apps: keep only issues whose parent chain
+reaches #55487. Updated since: add updated_on = ">=<date>".
+"""
+
+# BMad type -> Redmine tracker.
+[tickets.types]
+program = ""        # stays local
+initiative = ""     # stays local: Redmine versions are sprints here; epics sit directly in the project
+epic = "Task"       # Applications Management has no Epic tracker; the BMad note carries the type
+story = "Task"      # nor a Story tracker
+spike = "Task"      # a Task directly under an Epic; the note marks it as a spike
+bug = "Bug"
+
+# BMad state -> Redmine status.
+[tickets.status]
+backlog = "À réaliser"
+in-progress = "En cours"
+review = "En peer review"
+done = "À déployer"   # Fermé is set by hand after deployment; both read back as done
+dropped = "Rejeté"

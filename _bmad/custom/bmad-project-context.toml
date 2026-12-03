@@ -1,0 +1,20 @@
+# Exolnet team override for bmad-project-context (the skill that writes the AGENTS.md block).
+#
+# Owned by bmad-baseline: its install.sh copies this file into every project and replaces it on
+# re-run, so do not edit it in a project. Each entry below is a standing rule that
+# bmad-project-context offers for the AGENTS.md block at every setup and refresh, so every coding
+# agent (Claude Code, Codex) follows it, inside BMad skills or not. Project-specific rules go in the
+# AGENTS.md block itself (give them to bmad-project-context); personal additions go in
+# bmad-project-context.user.toml.
+
+[workflow]
+external_sources = [
+  "Exolnet commit rule: write every commit message as a one-line Conventional Commit subject. When the commit relates to a Redmine ticket, add a blank line and then `Ref #<ticket id>` (for example `Ref #60832`); that line is the only body allowed. Do not add any other body text, a `Co-Authored-By` trailer or any other attribution line.",
+  "Exolnet branches: Git Flow. `main` holds production releases and `develop` is the integration branch. Feature branches are `feature/<description>`, from `develop`, with the Redmine ticket number in the name when there is one; hotfix branches come from `main`; release and hotfix branches merge into both `main` and `develop`. Never commit or push directly to `main`: changes reach it through pull requests.",
+  "Exolnet pull requests: the title is a Conventional Commit subject, with the Redmine ticket appended when there is one: `<type>(<scope>): <subject> (#<ticket id>)`. Feature pull requests target `develop`. Assign each pull request to the person who opens it (with the GitHub CLI: `gh pr create --assignee @me`). After opening a pull request for a Redmine ticket, set the ticket's status to En peer review and its done ratio to 80%.",
+  "Exolnet Redmine: never set an issue's target version, because versions are the project manager's sprints. Never set the status Fermé: finished work goes to En peer review or À déployer, and whoever deploys it closes it. Set an issue's done ratio only with a status change: 80% at En peer review, 100% at À déployer.",
+  "Exolnet credentials: never commit credentials (passwords, API keys, tokens, private keys, `.env` files with real values). The only exception is test credentials that end-to-end tests need, such as seeded test accounts.",
+  "Exolnet coding standards: the shared configurations in https://github.com/eXolnet/code-quality-tools (ESLint base, React and Vue; Stylelint; PHP_CodeSniffer). Follow them through the project's own linters and run those linters before committing. Beyond what the linters check, avoid deep nesting: handle edge cases first with early returns (guard clauses) instead of nesting if/else blocks.",
+  "Exolnet tests: backend and frontend code is held to 80% test coverage. New and changed code is covered at 80% or more, and a change never lowers the project's overall coverage. Add or update tests with every change, and run the project's tests with coverage before committing. End-to-end tests use Playwright for web apps and Maestro for mobile apps.",
+  "Exolnet team skills (branches, pull requests, Redmine stories and bugs, ADRs, dependency updates) live in https://github.com/eXolnet/.github-private/tree/main/skills and install as the exolnet-skills plugin. Use them for those tasks when installed.",
+]

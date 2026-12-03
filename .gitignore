@@ -21,3 +21,16 @@ yarn-error.log
 # Yarn
 .pnp.*
 .yarn/install-state.gz
+
+# --- BMad Method (from eXolnet/bmad-baseline) ---
+# Personal layers: never commit
+_bmad/**/*.user.toml
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+# BMad skills and scripts come from the plugin, not the repo (bmad setup copies the scripts)
+.claude/skills/bmad*/
+.agents/skills/bmad*/
+_bmad/scripts/
+_bmad/*/scripts/
+# --- end BMad Method ---

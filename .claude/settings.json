@@ -1,0 +1,31 @@
+{
+  "extraKnownMarketplaces": {
+    "bmad": {
+      "source": {
+        "source": "github",
+        "repo": "bmad-code-org/bmad-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "bmad-core-tools@bmad": true,
+    "bmad-method@bmad": true
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "sandbox": {
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/uv"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org"
+      ]
+    }
+  }
+}

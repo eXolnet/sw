@@ -1,0 +1,8 @@
+# Exolnet team override for bmad-build-auto (from eXolnet/bmad-baseline).
+#
+# Review depth follows the route: a small change implemented directly (oneshot) gets the quick
+# review, a larger one handed to a coding subagent (full) gets the thorough review. BMad's default
+# is always quick. A developer can pin another value in bmad-build-auto.user.toml.
+
+[workflow]
+review = "auto"

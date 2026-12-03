@@ -1,0 +1,12 @@
+# BMad Method plugins for Codex (from eXolnet/bmad-baseline). Codex reads this file only once the
+# project is trusted.
+
+[marketplaces.bmad]
+source_type = "git"
+source = "https://github.com/bmad-code-org/bmad-plugins.git"
+
+[plugins."bmad-core-tools@bmad"]
+enabled = true
+
+[plugins."bmad-method@bmad"]
+enabled = true
