@@ -3,7 +3,7 @@
 
 ## sw
 
-Exolnet's backend technical quiz ("Star Wars"): a Laravel 12 + Inertia/Vue 3 app that candidates receive with deliberate bugs and missing features. PHP 8.4, MySQL, Redis, Mailpit, run through Laravel Sail. Tickets live in Redmine, project Applications Management (`exolnet-appmgmt`), all under budget #55487; BMad planning output goes in `_bmad-output/`.
+Exolnet's backend technical quiz ("Star Wars"): a Laravel 13 + Inertia/Vue 3 app that candidates receive with deliberate bugs and missing features. PHP 8.4, MySQL, Redis, Mailpit, run through Laravel Sail. Tickets live in Redmine, project Applications Management (`exolnet-appmgmt`), all under budget #55487; BMad planning output goes in `_bmad-output/`.
 
 ## Policy
 
