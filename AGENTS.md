@@ -23,7 +23,7 @@ Exolnet's backend technical quiz ("Star Wars"): a Laravel 12 + Inertia/Vue 3 app
 - Run every `composer`, `php artisan`, `yarn` and `php` command through Sail, e.g. `./vendor/bin/sail composer test`; never on the host. Start the containers first with `./vendor/bin/sail up -d`.
 - Before committing, run what CI runs: `./vendor/bin/sail composer lint`, `./vendor/bin/sail composer phpstan`, `./vendor/bin/sail composer test`, and `./vendor/bin/sail yarn build` (it type-checks with vue-tsc, which no composer script covers). Fix lint with `./vendor/bin/sail composer lint:fix`.
 - Run `./vendor/bin/sail yarn types:generate` before `yarn build` or `yarn types:check` on a fresh checkout — `resources/js/types/ziggy.*` is generated and git-ignored; never hand-edit it.
-- Versions: PHP 8.4 (Sail runtime 8.4), Node 22, Yarn 4.17.0 (pinned in `.yarnrc.yml` and `packageManager`).
+- Versions: PHP 8.4 (Sail runtime 8.4), Node 22, Yarn 4.19.0 (pinned in `.yarnrc.yml` and `packageManager`).
 
 ## Known pitfalls
 
