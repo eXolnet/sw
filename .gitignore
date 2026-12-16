@@ -20,7 +20,12 @@ yarn-error.log
 
 # Yarn
 .pnp.*
-.yarn/install-state.gz
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
 
 # --- BMad Method (from eXolnet/bmad-baseline) ---
 # Personal layers: never commit

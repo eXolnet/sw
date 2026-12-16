@@ -3,7 +3,7 @@
 
 ## sw
 
-Exolnet's backend technical quiz ("Star Wars"): a Laravel 12 + Inertia/Vue 3 app that candidates receive with deliberate bugs and missing features. PHP 8.4, MySQL, Redis, Mailpit, run through Laravel Sail. Tickets live in Redmine, project Applications Management (`exolnet-appmgmt`), all under budget #55487; BMad planning output goes in `_bmad-output/`.
+Exolnet's backend technical quiz ("Star Wars"): a Laravel 13 + Inertia/Vue 3 app that candidates receive with deliberate bugs and missing features. PHP 8.5, MySQL, Redis, Mailpit, run through Laravel Sail. Tickets live in Redmine, project Applications Management (`exolnet-appmgmt`), all under budget #55487; BMad planning output goes in `_bmad-output/`.
 
 ## Policy
 
@@ -23,7 +23,7 @@ Exolnet's backend technical quiz ("Star Wars"): a Laravel 12 + Inertia/Vue 3 app
 - Run every `composer`, `php artisan`, `yarn` and `php` command through Sail, e.g. `./vendor/bin/sail composer test`; never on the host. Start the containers first with `./vendor/bin/sail up -d`.
 - Before committing, run what CI runs: `./vendor/bin/sail composer lint`, `./vendor/bin/sail composer phpstan`, `./vendor/bin/sail composer test`, and `./vendor/bin/sail yarn build` (it type-checks with vue-tsc, which no composer script covers). Fix lint with `./vendor/bin/sail composer lint:fix`.
 - Run `./vendor/bin/sail yarn types:generate` before `yarn build` or `yarn types:check` on a fresh checkout — `resources/js/types/ziggy.*` is generated and git-ignored; never hand-edit it.
-- Versions: PHP 8.4 (Sail runtime 8.4), Node 22, Yarn 4.17.0 (pinned in `.yarnrc.yml` and `packageManager`).
+- Versions: PHP 8.5 (Sail runtime 8.5), Node 22, Yarn 4.19.0 (pinned in `.yarnrc.yml` and `packageManager`).
 
 ## Known pitfalls
 

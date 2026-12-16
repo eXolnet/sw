@@ -2,11 +2,11 @@
 
 ## Requirements
 
-* Docker
+* Docker (on macOS and Windows, Docker Desktop must be open and running before you start)
 
 ## Environment provided by Docker
 
-* PHP 8.4
+* PHP 8.5
 * Mysql 8.x
 * Redis
 * Mailpit (http://localhost:8026/)
@@ -23,37 +23,49 @@ wsl
 cp .env.example .env
 ```
 
-### 3 - Install dependencies with Docker 
+### 3 - Install dependencies with Docker
+
+This creates the `vendor` folder, which contains the `sail` command used in the next steps.
 
 ```
 docker run --rm \
     -u "$(id -u):$(id -g)" \
-    -v $(pwd):/var/www/html \
+    -v "$(pwd)":/var/www/html \
     -w /var/www/html \
-    laravelsail/php83-composer:latest \
-    composer install --ignore-platform-reqs
+    composer:2 \
+    composer install --ignore-platform-reqs --no-scripts
 ```
 
 ### 4 - Start dev server with Docker
+
+The first start builds the Docker image, which can take several minutes.
+
 ```
 ./vendor/bin/sail up -d
 ```
 
 ### 5 - Possible errors
 
+#### Cannot connect to Docker
+
+If you are getting an error like `failed to connect to the docker API` or `Cannot connect to the Docker daemon`, Docker is installed but not running. Open Docker Desktop, wait until it is started, then run the command again.
+
 #### Port already in use
 
-If you are getting a mysql error like this `Another process with pid <id> is using unix socket file` when starting sail.
-A port required by a container is possibly used by another process on your machine. You can change the corresponding port in the `.env` file and restart sail.
+If you are getting an error like `port is already allocated` or `address already in use` when starting sail, or a mysql error like `Another process with pid <id> is using unix socket file`, a port required by a container is possibly used by another process on your machine.
+
+These are the default ports. Add or change the one in conflict in your `.env` file with another value (for example `FORWARD_REDIS_PORT=6380` or `VITE_PORT=5174`), then run `./vendor/bin/sail up -d` again.
 
 ```
-# APP_PORT=8084
-# FORWARD_DB_PORT=3307
-# FORWARD_REDIS_PORT=6379
-# FORWARD_MAILPIT_PORT=1026
-# FORWARD_MAILPIT_DASHBOARD_PORT=8026
-# VITE_PORT=5173
+APP_PORT=8084
+FORWARD_DB_PORT=3307
+FORWARD_REDIS_PORT=6379
+FORWARD_MAILPIT_PORT=1026
+FORWARD_MAILPIT_DASHBOARD_PORT=8026
+VITE_PORT=5173
 ```
+
+If you change `APP_PORT`, also change the port in `APP_URL` and `SANCTUM_STATEFUL_DOMAINS`.
 
 #### Permission denied
 
@@ -65,11 +77,18 @@ sudo chown -R $(whoami) ~/.docker
 
 Reference: https://stackoverflow.com/questions/75686903/open-users-user-docker-buildx-current-permission-denied-on-macbook
 
+#### Error 500 after updating an existing installation
+
+If every page returns an error 500 mentioning a class that does not exist, old cached files are still in use. Clear them:
+
+```
+./vendor/bin/sail php artisan optimize:clear
+```
+
 ## Project setup
 ```
-./vendor/bin/sail yarn set version 4.2.1
-./vendor/bin/sail php artisan key:generate
 ./vendor/bin/sail composer install
+./vendor/bin/sail php artisan key:generate
 ./vendor/bin/sail php artisan migrate
 ./vendor/bin/sail php artisan db:seed
 ./vendor/bin/sail yarn install
